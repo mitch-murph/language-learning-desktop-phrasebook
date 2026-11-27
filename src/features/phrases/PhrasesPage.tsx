@@ -132,7 +132,7 @@ export default function PhrasesPage() {
     const inScope = phrases
       .filter(p => selectedLanguages.includes(p.languageName))
       .flatMap(p => p.tags ?? []);
-    return [...new Set([...inScope, ...selectedTags])].sort();
+    return [...new Set([...inScope, ...selectedTags.filter(t => t !== NO_TAG)])].sort();
   }, [phrases, tags, selectedLanguages, selectedTags]);
 
   // Keystrokes update the input immediately; the (expensive) refilter and table
