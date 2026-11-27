@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react';
 import MultiSelectDropdown from './MultiSelectDropdown';
+import { NO_TAG, NO_TAG_LABEL } from './noTag';
 import PlaySplitButton from './PlaySplitButton';
 import MobileSettingsMenu from './MobileSettingsMenu';
 import { QUEUE_MODE_LABEL, QUEUE_MODES, type QueueMode } from './useQueuePlayer';
@@ -116,6 +117,7 @@ export default function Toolbar({
             options={tagOptions}
             selected={selectedTags}
             onChange={onTagsChange}
+            special={{ value: NO_TAG, label: NO_TAG_LABEL }}
           />
         </div>
       </div>

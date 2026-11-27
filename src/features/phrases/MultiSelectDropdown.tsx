@@ -6,9 +6,11 @@ interface Props {
   options: string[];
   selected: string[];
   onChange: (values: string[]) => void;
+  /** Optional extra option pinned above `options`, shown under a different label than its stored value. */
+  special?: { value: string; label: string };
 }
 
-export default function MultiSelectDropdown({ label, options, selected, onChange }: Props) {
+export default function MultiSelectDropdown({ label, options, selected, onChange, special }: Props) {
   const [open, setOpen] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
@@ -22,7 +24,9 @@ export default function MultiSelectDropdown({ label, options, selected, onChange
     selected.length === 0
       ? `All ${label}`
       : selected.length === 1
-        ? selected[0]
+        ? special && selected[0] === special.value
+          ? special.label
+          : selected[0]
         : `${selected.length} ${label}`;
 
   return (
@@ -37,19 +41,19 @@ export default function MultiSelectDropdown({ label, options, selected, onChange
       {open && (
         <div className="absolute left-0 top-full z-20 mt-1 w-56 rounded-md border border-slate-200 bg-white shadow-md">
           <div className="max-h-64 overflow-y-auto py-1">
-            {options.length === 0 && <p className="px-2 py-1 text-xs text-slate-400">No options</p>}
-            {options.map(opt => (
+            {options.length === 0 && !special && <p className="px-2 py-1 text-xs text-slate-400">No options</p>}
+            {[...(special ? [{ value: special.value, text: special.label, italic: true }] : []), ...options.map(o => ({ value: o, text: o, italic: false }))].map(opt => (
               <label
-                key={opt}
+                key={opt.value}
                 className="flex cursor-pointer items-center gap-2 px-2 py-1 text-sm text-slate-700 hover:bg-slate-100"
               >
                 <input
                   type="checkbox"
-                  checked={selected.includes(opt)}
-                  onChange={() => toggleValue(opt)}
+                  checked={selected.includes(opt.value)}
+                  onChange={() => toggleValue(opt.value)}
                   className="shrink-0"
                 />
-                <span className="truncate">{opt}</span>
+                <span className={`truncate ${opt.italic ? 'italic' : ''}`}>{opt.text}</span>
               </label>
             ))}
           </div>

@@ -14,6 +14,7 @@ import FocusModal from './FocusModal';
 import { generateAndSave, refreshAudioCache } from './generate';
 import { useTtsGate } from './useTtsGate';
 import { languagesFromPhrases } from '../../domain/languages';
+import { NO_TAG } from './noTag';
 
 const NO_HIDDEN: Record<StudyColumn, boolean> = { text: false, transcription: false, translation: false };
 
@@ -143,7 +144,11 @@ export default function PhrasesPage() {
     return phrases.filter(p => {
       if (!showHidden && (p.hide ?? false)) return false;
       if (selectedLanguages.length > 0 && !selectedLanguages.includes(p.languageName)) return false;
-      if (selectedTags.length > 0 && !(p.tags ?? []).some(t => selectedTags.includes(t))) return false;
+      if (selectedTags.length > 0) {
+        const pt = p.tags ?? [];
+        const matches = pt.length === 0 ? selectedTags.includes(NO_TAG) : pt.some(t => selectedTags.includes(t));
+        if (!matches) return false;
+      }
       if (q) {
         const haystack = `${p.text} ${p.transcription ?? ''} ${p.translation ?? ''}`.toLowerCase();
         if (!haystack.includes(q)) return false;
